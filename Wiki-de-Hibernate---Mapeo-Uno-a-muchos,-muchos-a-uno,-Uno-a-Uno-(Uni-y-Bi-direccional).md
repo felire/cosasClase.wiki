@@ -193,6 +193,14 @@ Aca no estoy del todo seguro, ya que si seteamos el fetch en EAGER funciona bien
 
 Basicamente las vimos al ver las bidireccionales de las uno a muchos, cuando la relacion es Bidireccional, un `ManyToOne` va siempre acompañado de un `OneToMany`
 
+
+### IMPORTANTE
+Basicamente lo mas importante para no renegar es:
+
+* Respetar las estructuras para armar los datos de la forma que las escribi aca
+* Añadir SIEMPRE a los elementos que tengan referencias a otros el cascade = CascadeType.ALL . Esto nos va a ahorrar problemas a la hora de cargar los datos.
+* Para que levante los datos correctamente y directamente hay que usar EAGER. Estoy investigando porque es esto
+
 **Relaciones Uno a Uno unidireccional:**
 
 Todavia no las probe asi que bue, despues las pruebo y actualizo, tambien faltan las manyToMany
