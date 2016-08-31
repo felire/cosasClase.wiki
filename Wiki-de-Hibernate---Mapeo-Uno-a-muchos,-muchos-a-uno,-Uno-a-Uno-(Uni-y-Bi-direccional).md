@@ -211,11 +211,11 @@ Codigo
 
 `@OneToOne(cascade=CascadeType.ALL)`
 
-`@PrimaryKeyJoinColumn`
+`@JoinColumn(name = "direccionId")`
 
 `private Direccion direccion;`
 
-Importante el uso del cascade, el @PrimaryKeyJoinColumn sirve para indicar al modelo relacional que la FK de la clase Persona sera una PK de la clase Direccion
+Importante el uso del cascade, el @JoinColumn asignamos el nombre del campo.
 
 **Guardar y cargar datos:**
 
@@ -223,23 +223,6 @@ Basta con persistir o traer la clase persona
 
 **Relaciones Uno a Uno Bidireccional:**
 
-Clase Persona:
-
-`@OneToOne(cascade=CascadeType.ALL)`
-
-`@PrimaryKeyJoinColumn`
-
-`private Direccion direccion;`
-
-Clase Direccion:
-
-`@OneToOne(cascade=CascadeType.ALL)`
-
-`@PrimaryKeyJoinColumn`
-
-`private Persona persona;`
-
-Esta es una de las formas, pero se puede ver que esto meteria referencias innecesarias en el modelo relacional, habrias 2 FK, no lo probe pero supongo que pasa algo asi. 
 
 Conviene hacerlo asi:
 
