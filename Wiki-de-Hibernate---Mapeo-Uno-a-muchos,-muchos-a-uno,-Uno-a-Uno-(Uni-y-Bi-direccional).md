@@ -94,13 +94,19 @@ Se comporta igual que en el modelo unidireccional
 
 `@ManyToOne`
 
+`@JoinColumn(name = "roboId")`
+
 `private Robo robo;`
 
 En la clase Robo, lo unico que agregamos fue el nuevo parametro al `OneToMany` :
 
 `mappedBy = "robo"` : Aca le estamos indicando que los eventos van a mapear con el "Robo" a travez del atributo llamado robo de la clase Evento. 
 
+
+
 `@ManyToOne` : Le decimos que muchos objetos del mismo tipo, Eventos, conocen o pueden conocer al mismo robo
+
+`@JoinColumn(name = "roboId")` : Aca le decimos que la columna tendra este nombre particular
 
 **Guardar datos con mapeo Uno a Muchos Bidireccional:**
 
