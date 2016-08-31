@@ -203,10 +203,52 @@ Basicamente lo mas importante para no renegar es:
 
 **Relaciones Uno a Uno unidireccional:**
 
-Todavia no las probe asi que bue, despues las pruebo y actualizo, tambien faltan las manyToMany
+Relacion basica, el objeto tiene una referencia a otro, que desconoce de su existencia, igual comportamiento en el modelo relacional.
 
+Codigo
 
+**Clase Persona:**
 
+`@OneToOne(cascade=CascadeType.ALL)`
+`@PrimaryKeyJoinColumn`
+`private Direccion direccion;`
+
+Importante el uso del cascade, el @PrimaryKeyJoinColumn sirve para indicar al modelo relacional que la FK de la clase Persona sera una PK de la clase Direccion
+
+**Guardar y cargar datos:**
+
+Basta con persistir o traer la clase persona
+
+**Relaciones Uno a Uno Bidireccional:**
+
+Clase Persona:
+
+`@OneToOne(cascade=CascadeType.ALL)`
+`@PrimaryKeyJoinColumn`
+`private Direccion direccion;`
+
+Clase Direccion:
+
+`@OneToOne(cascade=CascadeType.ALL)`
+`@PrimaryKeyJoinColumn`
+`private Persona persona;`
+
+Esta es una de las formas, pero se puede ver que esto meteria referencias innecesarias en el modelo relacional, habrias 2 FK, no lo probe pero supongo que pasa algo asi. 
+
+Conviene hacerlo asi:
+
+**Persona:** 
+
+`@OneToOne (mappedBy="persona")`
+`private Direccion direccion;`
+
+**Direccion:**
+
+ `@OneToOne`
+ `@JoinColumn (name="user")`
+ `private User user;`
+
+Fijense que esto lo que hace es tener una sola FK en la tabla Direccion, y al traer los datos de cualquiera, Hibernate sabe levantarme o uno o el otro.
 
 
 
