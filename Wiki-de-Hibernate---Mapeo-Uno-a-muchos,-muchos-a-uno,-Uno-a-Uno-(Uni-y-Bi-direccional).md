@@ -28,7 +28,7 @@ Ningun registro Robo tiene conocimiento del Evento. Muchos registros Evento cono
 Aca, definimos antes de declarar la lista:
 ```@OneToMany``` : Indica que la relacion sera de uno a muchos, yo Robo, conozco a muchos eventos.
 
-```cascade = CascadeType.ALL, fetch = FetchType.LAZY ``` son los parametros por defecto, no son necesarios.
+```cascade = CascadeType.ALL, fetch = FetchType.LAZY ``` El fetch lo vimos, el CascadeType.ALL indica que los datos al persistirlos van a propagarse, es necesario para que al guardar un robo, se guarden todas sus referencias.
 
 ```@JoinColumn(name="roboId") ``` : Esto indica que la tabla Evento, tendra una Foreign Key (FK) con el nombre roboId, que referencia a un registro Robo.
 
@@ -132,7 +132,7 @@ En este caso el modelo de Objetos y el Relacional son identicos.
 
 `Codigo:`
 
-`@ManyToOne(fetch = FetchType.LAZY)`
+`@ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)`
 
 `private Vehiculo vehiculo;`
 
@@ -158,7 +158,7 @@ Si hacemos esto:
 
 `tx.commit();`
 
-Pareciera que funciona... Pero no, rompe por todos lados.
+Pareciera que funciona... Pero no, rompe por todos lados. Rompe si no tiene el Cascade en ALL, el cascade es necesario, asi como esta con el cascade no rompe.
 
 Hay que hacer:
 
@@ -175,7 +175,7 @@ Hay que hacer:
 
 `tx.commit();`
 
-Se ve que hibernate necesita tener cargado primero el vehiculo para que luego el robo pueda tener la referencia. Es raro porque hace esto, habria que preguntarlo a gaston. Hibernate parece medio idiota..
+Esto ya no hace falta, con el Cascade en ALL basta con persistir el robo y levanta todo
 
 **Cargar datos con mapeo uno a muchos Unidireccional: **
 
@@ -186,6 +186,8 @@ Aca es muy similar al anterior, no podemos levantar el robo sin antes tener leva
 `Vehiculo vehiculo = entityManager.find(Vehiculo.class, 1l);`
 
 `Robo robo = entityManager.find(Robo.class, 1l);`
+
+Aca no estoy del todo seguro, ya que si seteamos el fetch en EAGER funciona bien, pero si lo seteamos en LAZY hay que levantarlo con el codigo de arriba.
 
 **Relaciones muchos a uno Bidireccional:**
 
