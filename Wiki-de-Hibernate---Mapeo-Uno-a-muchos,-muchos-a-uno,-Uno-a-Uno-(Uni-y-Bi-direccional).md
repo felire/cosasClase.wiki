@@ -199,7 +199,7 @@ Basicamente lo mas importante para no renegar es:
 
 * Respetar las estructuras para armar los datos de la forma que las escribi aca
 * Añadir SIEMPRE a los elementos que tengan referencias a otros el cascade = CascadeType.ALL . Esto nos va a ahorrar problemas a la hora de cargar los datos.
-* Para que levante los datos correctamente y directamente hay que usar EAGER. Estoy investigando porque es esto
+* Para que levante los datos correctamente y directamente hay que usar EAGER en las FK del objeto que estoy levantando. digamos que mi Robo tiene un Vehiculo, bueno este lo traigo con EAGER, para que lo traiga inmediatamente. El LAZY se suele usar para traer colecciones.
 
 **Relaciones Uno a Uno unidireccional:**
 
