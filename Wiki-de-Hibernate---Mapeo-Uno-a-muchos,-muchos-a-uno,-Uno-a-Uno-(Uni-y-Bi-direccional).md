@@ -104,11 +104,11 @@ En la clase Robo, lo unico que agregamos fue el nuevo parametro al `OneToMany` :
 
 **Guardar datos con mapeo Uno a Muchos Bidireccional:**
 
-### Intente hacer cosas similares al paso anterior pero me carga las FK de los eventos en null
+Igual que en el otro, con la diferencia que tenemos que tener las doble referencia cargadas. Los eventos tienen que referenciar al Robo y el Robo a los eventos
 
 **Carga datos con mapeo Uno a Muchos bidireccional**
 
-### No pude probar, no me dejaba guardar.
+Aca funciona igual, exactamente igual. Con la diferencia de que ahora podemos levantar un evento correspondiente. Para levantar un evento correspondiente ver el punto siguiente porque tiene un paso distinto.
 
 
 
