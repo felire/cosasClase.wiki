@@ -114,7 +114,7 @@ Igual que en el otro, con la diferencia que tenemos que tener las doble referenc
 
 **Carga datos con mapeo Uno a Muchos bidireccional**
 
-Aca funciona igual, exactamente igual. Con la diferencia de que ahora podemos levantar un evento correspondiente. Para levantar un evento correspondiente ver el punto siguiente porque tiene un paso distinto.
+Aca funciona igual, exactamente igual. Con la diferencia de que ahora podemos levantar un evento correspondiente con su respectivo robo, Hibernate levanta todo junto
 
 
 
