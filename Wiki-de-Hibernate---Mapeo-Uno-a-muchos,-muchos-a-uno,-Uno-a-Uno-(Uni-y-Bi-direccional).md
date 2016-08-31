@@ -15,48 +15,184 @@ En el modelo relacional:
 
 Ningun registro Robo tiene conocimiento del Evento. Muchos registros Evento conocen al registro Robo al cual referencian.
 
-******Codigo:******
+**Codigo:**
 
-******Clase Robo: ******
+**Clase Robo:**
 
-```@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY) ```
-```@JoinColumn(name="roboId")```
-```private List<Evento> eventos;```
+`@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)`
+
+`@JoinColumn(name="roboId") `
+
+`private List<Evento> eventos;`
 
 Aca, definimos antes de declarar la lista:
 ```@OneToMany``` : Indica que la relacion sera de uno a muchos, yo Robo, conozco a muchos eventos.
-```cascade = CascadeType.ALL, fetch = FetchType.LAZY``` son los parametros por defecto, no son necesarios.
-```@JoinColumn(name="roboId")``` : Esto indica que la tabla Evento, tendra una Foreign Key (FK) con el nombre roboId, que referencia a un registro Robo.
+
+```cascade = CascadeType.ALL, fetch = FetchType.LAZY ``` son los parametros por defecto, no son necesarios.
+
+```@JoinColumn(name="roboId") ``` : Esto indica que la tabla Evento, tendra una Foreign Key (FK) con el nombre roboId, que referencia a un registro Robo.
 
 Con esto evitamos que la clase Evento tenga que tener un atributo Roboy logramos una referencia unidireccional.
 
-******Guardar Datos con mapeo uno a muchos Unidireccional:******
+**Guardar Datos con mapeo uno a muchos Unidireccional:**
 
 Para este manejo de datos, basta con hacer:
 
-```Robo robo = new Robo("Obviamos datos para el ejemplo");``` . Simulemos que en este caso el robo solo conoce eventos
-```evento1 = new Evento(...);```
-```evento2 = new Evento(...);```
-```...```
-```eventos.add(evento1);```
-```...```
-```robo.setEventos(eventos);```
+`Robo robo = new Robo("Obviamos datos para el ejemplo");`. Simulemos que en este caso el robo solo conoce eventos
 
-```EntityManager entityManager = PerThreadEntityManagers.getEntityManager();```
-```EntityTransaction tx = entityManager.getTransaction();```
-```tx.begin();```
-```entityManager.persist(robo);```
-```tx.commit();```
+`evento1 = new Evento(...);`
+
+`evento2 = new Evento(...);`
+
+`...`
+
+`eventos.add(evento1);`
+
+`...`
+
+`robo.setEventos(eventos);`
+
+`EntityManager entityManager = PerThreadEntityManagers.getEntityManager();`
+
+`EntityTransaction tx = entityManager.getTransaction();`
+
+`tx.begin();`
+
+`entityManager.persist(robo);`
+
+`tx.commit(); `
 
 En esta relacion con solo persistir el robo, Hibernate entiende que queremos persistir los Eventos.
 
-******Cargar datos con mapeo uno a muchos Unidireccional:******
+**Cargar datos con mapeo uno a muchos Unidireccional:**
 Basta con hacer:
 
-```EntityManager entityManager = PerThreadEntityManagers.getEntityManager();```
-```Robo robo = entityManager.find(Robo.class,1l); ```
+`EntityManager entityManager = PerThreadEntityManagers.getEntityManager();`
+
+`Robo robo = entityManager.find(Robo.class,1l); `
 
 Hibernate nos entiende y levanta toda la estructura.
+
+**Uno a muchos Bidireccional:**
+
+**Modelo Objetos:**
+
+Un objeto tendra una lista de otros objetos del mismo tipo, los objetos de esta lista lo conoceran, tendran una variable referenciandolo. Hay una referencia doble.
+
+**Modelo relacional: **
+
+Se comporta igual que en el modelo unidireccional
+
+**Codigo: **
+
+**Clase Robo: **
+`@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "robo")`
+
+`private List<Evento> eventos;`
+
+**Clase Evento: **
+
+`@ManyToOne`
+
+`private Robo robo;`
+
+En la clase Robo, lo unico que agregamos fue el nuevo parametro al `OneToMany` :
+
+`mappedBy = "robo"` : Aca le estamos indicando que los eventos van a mapear con el "Robo" a travez del atributo llamado robo de la clase Evento. 
+
+`@ManyToOne` : Le decimos que muchos objetos del mismo tipo, Eventos, conocen o pueden conocer al mismo robo
+
+**Guardar datos con mapeo Uno a Muchos Bidireccional:**
+
+### Intente hacer cosas similares al paso anterior pero me carga las FK de los eventos en null
+
+**Carga datos con mapeo Uno a Muchos bidireccional**
+
+### No pude probar, no me dejaba guardar.
+
+
+
+**Mapeo Muchos a Uno Unidireccional**
+
+**Objetos:**
+
+Uno o varios objetos tienen una referencia a otro que desconoce su existencia.
+
+**Relacional: **
+
+Uno o muchos registros de una tabla tendran una referencia a otro registro que desconoce su existencia.
+
+En este caso el modelo de Objetos y el Relacional son identicos.
+
+`Codigo:`
+
+`@ManyToOne(fetch = FetchType.LAZY)`
+
+`private Vehiculo vehiculo;`
+
+En el codigo no hay nada nuevo, la dificultad surge un poco a la hora de guardar o cargar datos:
+
+**Guardar Datos con mapeo muchos a uno Unidireccional:**
+
+`Vehiculo vehiculo = new Vehiculo(...);`
+
+`Robo robo = new Vehiculo(...,vehiculo);`
+
+El robo conoce al vehiculo pero el vhiculo no conoce al robo, ahora para persistir:
+
+Si hacemos esto: 
+
+`EntityManager entityManager = PerThreadEntityManagers.getEntityManager();`
+
+`EntityTransaction tx = entityManager.getTransaction();`
+
+`tx.begin();`
+
+`entityManager.persist(robo);`
+
+`tx.commit();`
+
+Pareciera que funciona... Pero no, rompe por todos lados.
+
+Hay que hacer:
+
+
+`EntityManager entityManager = PerThreadEntityManagers.getEntityManager();`
+
+`EntityTransaction tx = entityManager.getTransaction();`
+
+`tx.begin();`
+
+`entityManager.persist(vehiculo);`
+
+`entityManager.persist(robo);`
+
+`tx.commit();`
+
+Se ve que hibernate necesita tener cargado primero el vehiculo para que luego el robo pueda tener la referencia. Es raro porque hace esto, habria que preguntarlo a gaston. Hibernate parece medio idiota..
+
+**Cargar datos con mapeo uno a muchos Unidireccional: **
+
+Aca es muy similar al anterior, no podemos levantar el robo sin antes tener levantado el vehiculo:
+
+`EntityManager entityManager = PerThreadEntityManagers.getEntityManager();`
+
+`Vehiculo vehiculo = entityManager.find(Vehiculo.class, 1l);`
+
+`Robo robo = entityManager.find(Robo.class, 1l);`
+
+**Relaciones muchos a uno Bidireccional:**
+
+Basicamente las vimos al ver las bidireccionales de las uno a muchos, cuando la relacion es Bidireccional, un `ManyToOne` va siempre acompañado de un `OneToMany`
+
+**Relaciones Uno a Uno unidireccional:**
+
+Todavia no las probe asi que bue, despues las pruebo y actualizo, tambien faltan las manyToMany
+
+
+
+
+
 
 
 
